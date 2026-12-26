@@ -225,6 +225,13 @@ async function fetchQuestions(subject,key){
 
 /* ---------- setup ---------- */
 function keyRow(open){$('keyrow').hidden=!open;$('chkey').hidden=open}
+// a key in the link (?key=... or #key=...) is saved, then removed from the address bar
+for(const part of ['search','hash']){
+  const p=new URLSearchParams(location[part].slice(1)), k=p.get('key')?.trim();
+  if(!k) continue;
+  store.set('openai_key',k); p.delete('key');
+  const u=new URL(location.href); u[part]=p.toString(); history.replaceState(null,'',u);
+}
 keyRow(!store.get('openai_key'));
 $('chkey').onclick=()=>{keyRow(true);$('key').focus()};
 
