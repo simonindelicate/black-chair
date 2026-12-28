@@ -32,12 +32,15 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 
 main{position:fixed;inset:0;margin:auto;max-width:560px;padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
 section{flex:1;min-height:0;display:flex;flex-direction:column}
-#mute{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:6px;min-height:44px;padding:0 12px;background:none;border:0;color:var(--dim);font-size:14px}
+#mute{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));right:8px;min-height:44px;padding:0 12px;background:none;border:0;color:var(--dim);font-size:14px}
+[data-screen=setup] #mute{right:48px}
 [data-screen=play] #mute,[data-screen=result] #mute{display:none}
-@media (max-height:740px){[data-screen=setup] #chair{height:50%}[data-screen=setup]:has(#keyrow:not([hidden])) #chair{height:42%}}
+@media (max-height:740px){[data-screen=setup] #chair{height:50%}[data-screen=setup]:has(#keyrow:not([hidden])) #chair{height:42%}.solo[data-screen=setup]:has(#keyrow:not([hidden])) #chair{height:38%}}
 
-#info{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));right:8px;width:44px;height:44px;padding:0;background:none;border:0;color:var(--ice);display:grid;place-items:center}
-body:not([data-screen=setup]) #info{display:none}
+#info,#mode{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));width:44px;height:44px;padding:0;background:none;border:0;color:var(--ice);display:grid;place-items:center}
+#info{right:8px}#mode{left:8px}
+body:not([data-screen=setup]) :is(#info,#mode){display:none}
+#solonote{text-align:center;color:var(--line);font-size:18px;margin-top:-8px}
 dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:var(--black);color:var(--ice);overflow-y:auto;overscroll-behavior:contain}
 dialog>div{max-width:560px;margin:0 auto;padding:0 20px max(32px,env(safe-area-inset-bottom))}
 #bar{position:sticky;top:0;z-index:1;display:flex;justify-content:flex-end;margin:0 -20px;padding:max(6px,env(safe-area-inset-top)) 8px 4px;background:var(--black)}
@@ -76,7 +79,7 @@ legend{font-size:18px;color:var(--ice);padding:0 0 8px}
 #times input:checked+span{background:#2a63b8;border-color:var(--line);color:#fff}
 #times input:focus-visible+span{outline:2px solid var(--line);outline-offset:3px}
 body:has(#settings[open])[data-screen=setup] #chair{opacity:.18}
-body:has(#settings[open])[data-screen=setup] :is(#mute,#info){display:none}
+body:has(#settings[open])[data-screen=setup] :is(#mute,#info,#mode){display:none}
 .switch{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0;font-size:18px;color:var(--ice);cursor:pointer}
 .switch input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:56px;height:32px;padding:0;border-radius:16px;cursor:pointer;transition:background .15s}
 .switch input::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:var(--dim);transition:transform .15s,background .15s}
@@ -114,6 +117,18 @@ body:has(#settings[open])[data-screen=setup] :is(#mute,#info){display:none}
 #pad button:active{filter:brightness(1.5)}
 #wrong{background:var(--wrong)}#right{background:var(--right)}
 #pad #pass{grid-column:1/-1;background:var(--pass);height:clamp(60px,10vh,80px)}
+
+/* single player */
+#opts{display:grid;gap:9px}
+#opts button{min-height:clamp(52px,8.4vh,68px);padding:9px 16px;border:1px solid #3a65a8;border-radius:4px;background:rgba(18,48,95,.8);color:#fff;font-size:19px;line-height:1.2;font-weight:600;text-align:left;overflow-wrap:anywhere;transition:opacity .15s}
+#opts button:active{background:#2a63b8}
+#opts #skip{min-height:48px;text-align:center;background:none;border-color:#2b4d83;color:var(--dim)}
+#opts button:disabled{opacity:.35;cursor:default}
+#opts button.good{opacity:1;background:var(--right);border-color:#5fd6a8}
+#opts button.bad{opacity:1;background:var(--wrong);border-color:#ff9aa4}
+.solo #card{min-height:96px}
+.solo #q{font-size:clamp(20px,5.9vw,28px)}
+.solo #q.long{font-size:clamp(18px,5.1vw,25px)}
 
 /* result */
 #result{overflow:auto;-webkit-overflow-scrolling:touch}
@@ -174,6 +189,7 @@ ul{padding:0}
   <section id="setup">
     <form class="low" id="form" autocomplete="off">
       <h1>The Black Chair</h1>
+      <p id="solonote" hidden>Single player</p>
       <div><label for="subj">Your specialist subject</label><input id="subj" required maxlength="160" enterkeyhint="go" placeholder="The novels of Muriel Spark"></div>
       <div id="keyrow"><label for="key">OpenAI API key</label><input id="key" type="password" placeholder="sk-" spellcheck="false" autocapitalize="off"></div>
       <details id="settings">
@@ -201,10 +217,12 @@ ul{padding:0}
     <p id="finish" hidden>I’ve started, so I’ll finish</p>
     <div id="card"><p id="q"></p></div>
     <div id="ans"><p id="a"></p><p id="also"></p></div>
+    <div id="opts" hidden></div>
     <div id="pad"><button id="wrong">Wrong</button><button id="right">Right</button><button id="pass">Pass</button></div>
   </section>
   <section id="result" hidden><div id="total"><h2></h2><b></b><p></p></div><div id="lists"></div><button class="go" id="again" style="flex:none">Next contender</button></section>
 </main>
+<button id="mode"><svg id="one" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="14" cy="9" r="4.500"/><path d="M5.500 23.500c0-5 3.700-7.500 8.500-7.500s8.500 2.500 8.500 7.500"/></svg><svg id="three" hidden width="34" height="28" viewBox="0 0 34 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="17" cy="10" r="4"/><path d="M9.500 23.500c0-4.500 3.300-6.500 7.500-6.500s7.500 2 7.500 6.500"/><circle cx="7" cy="7.500" r="3"/><path d="M1.500 18.500c0-3.500 2.200-5 5.500-5 .8 0 1.600.1 2.300.3"/><circle cx="27" cy="7.500" r="3"/><path d="M32.500 18.500c0-3.500-2.200-5-5.500-5-.8 0-1.600.1-2.300.3"/></svg></button>
 <button id="info" aria-label="How to play"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="13" cy="13" r="11"/><path d="M13 12v6.500"/><circle cx="13" cy="8" r=".7" fill="currentColor"/></svg></button>
 <dialog id="help" aria-labelledby="helptitle"><div>
   <div id="bar"><button id="shut" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
@@ -219,6 +237,8 @@ ul{padding:0}
   </ol>
   <p>In Settings you can make the questions easier for kids, change the time, or have an obscure subject looked up on the web first.</p>
   <p>The questions are written by AI, so now and then one will be wrong. The quizmaster has the final say.</p>
+  <h2>Playing on your own</h2>
+  <p>Press the single person at the top left. You read the questions yourself and choose from four answers, or pass. The right answer lights up as soon as you’ve chosen, and the clock keeps running. To go back to playing with a quizmaster, press the three people.</p>
   <h2>Getting an API key</h2>
   <p>The questions come from OpenAI, who charge a few cents a round. You need your own key to use them.</p>
   <ol style="margin-top:14px">
@@ -270,10 +290,21 @@ The user's message is the contender's specialist subject. Write exactly ${COUNT}
 - also_accept: briefly, any variants the quizmaster should allow, or the minimum required (for example "surname is enough"); an empty string if nothing needs saying.
 - intro: one sentence fragment of at most 20 words describing the subject, for the quizmaster to read before the clock starts.`;
 
-const swap=(text,a,b)=>{if(!text.includes(a)) throw Error('Kids brief is out of step');return text.replace(a,b)};
+const swap=(text,a,b)=>{if(!text.includes(a)) throw Error('The question brief is out of step');return text.replace(a,b)};
 const KIDS_BRIEF=swap(swap(BRIEF,'usually 12 to 28 words','usually 8 to 16 words'),
   'Pitch it at someone who has studied the subject for months. Open with two or three gentler ones, then range across the whole of the subject with real depth.',
   'Pitch it at a bright child of about eight to eleven who loves the subject. Use plain language, start with several that most young fans would get, then range across the whole of the subject. Keep everything suitable for children.');
+
+// single player: the same brief, with three wrong answers in place of the quizmaster's notes
+const WRONG=['wrong_1','wrong_2','wrong_3'];
+const SOLO_SCHEMA=structuredClone(SCHEMA), item=SOLO_SCHEMA.properties.questions.items;
+delete item.properties.also_accept;
+for(const w of WRONG) item.properties[w]={type:'string'};
+item.required=Object.keys(item.properties);
+const soloBrief=b=>swap(swap(b,'Avoid yes/no, multiple choice, opinion,','Avoid yes/no, opinion,'),
+  '- also_accept: briefly, any variants the quizmaster should allow, or the minimum required (for example "surname is enough"); an empty string if nothing needs saying.',
+  '- wrong_1, wrong_2, wrong_3: this round is multiple choice, and these are shown in a random order alongside the answer. Each must be definitely wrong, different from the others, and tempting to someone who half knows the subject: the same kind of thing as the answer, from the same world and period, and alike in length, form and level of detail, so that nothing but knowledge gives the answer away. No jokes, and nothing that could be defended as correct.');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 const RESEARCH=`Research this subject with web search before writing anything. Run several searches covering different sides of it, prefer primary and reputable sources, and keep going until you have well over ${COUNT} separate facts about the subject itself.
 
@@ -283,9 +314,10 @@ const RESEARCH=`Research this subject with web search before writing anything. R
 // the search tool can leave citation marks in the text; none of them belong on screen
 const clean=t=>t.replace(/\uE200[^\uE201]*\uE201/g,'').replace(/\s*\(?\[[^\]]*\]\(https?:[^)]*\)\)?/g,'').trim();
 
-async function fetchQuestions(subject,key,{kids,search,cheap,seconds}){
+async function fetchQuestions(subject,key,{kids,search,cheap,seconds,solo}){
   let brief=kids?KIDS_BRIEF:BRIEF;
   if(seconds!==120) brief=swap(brief,'against a two-minute clock','against a clock of '+CLOCKS[seconds]);
+  if(solo) brief=soloBrief(brief);
   const seenKey='seen:'+subject.toLowerCase();
   let seen=[];try{seen=JSON.parse(store.get(seenKey))||[]}catch{}
   const input=[{role:'developer',content:brief},{role:'user',content:subject}];
@@ -297,7 +329,7 @@ async function fetchQuestions(subject,key,{kids,search,cheap,seconds}){
     res=await fetch('https://api.openai.com/v1/responses',{method:'POST',signal:AbortSignal.timeout(limit*60000),
       headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
       body:JSON.stringify({model:cheap?CHEAP_MODEL:MODEL,reasoning:{effort:EFFORT},store:false,input,
-        text:{format:{type:'json_schema',name:'round',strict:true,schema:SCHEMA}},...(search&&{tools:[{type:'web_search'}]})})});
+        text:{format:{type:'json_schema',name:'round',strict:true,schema:solo?SOLO_SCHEMA:SCHEMA}},...(search&&{tools:[{type:'web_search'}]})})});
   }catch(e){
     throw Error(e.name==='TimeoutError'?'OpenAI took longer than '+(search?'six':'two')+' minutes to answer. Try again.':'Could not reach OpenAI. Check the connection and try again.');
   }
@@ -310,9 +342,11 @@ async function fetchQuestions(subject,key,{kids,search,cheap,seconds}){
   if(parts.some(p=>p.type==='refusal')) throw Error('The model declined to write questions on that subject. Try another.');
   // a searching model may send progress notes first, so take the last part that parses as a round
   let out;for(const p of parts) if(p.type==='output_text') try{const o=JSON.parse(p.text);if(o.questions) out=o}catch{}
-  const questions=(out?.questions||[]).map(q=>({question:clean(q.question),answer:clean(q.answer),also_accept:clean(q.also_accept)})).filter(q=>q.question&&q.answer).slice(0,COUNT);
+  const questions=(out?.questions||[]).map(q=>({question:clean(q.question),answer:clean(q.answer),also_accept:clean(q.also_accept||''),
+    ...(solo&&{wrong:[...new Set(WRONG.map(w=>clean(q[w]||'')))].filter(w=>w&&w.toLowerCase()!==clean(q.answer).toLowerCase())})})).filter(q=>q.question&&q.answer&&(!solo||q.wrong.length)).slice(0,COUNT);
   if(questions.length<COUNT) throw Error('The questions came back incomplete. Try again.');
   store.set(seenKey,JSON.stringify([...seen,...questions.map(q=>q.question)].slice(-60)));
+  if(solo) for(const q of questions) q.options=shuffle([q.answer,...q.wrong]);
   return {intro:clean(out.intro),questions};
 }
 
@@ -328,7 +362,17 @@ for(const part of ['search','hash']){
 keyRow(!store.get('openai_key'));
 $('chkey').onclick=()=>{keyRow(true);$('key').focus()};
 
-function settings(){return {kids:$('kids').checked,search:$('search').checked,cheap:$('cheap').checked,seconds:+document.querySelector('[name=time]:checked').value}}
+let solo=false;
+function setMode(on){
+  solo=on; document.body.classList.toggle('solo',on);
+  $('one').toggleAttribute('hidden',on); $('three').toggleAttribute('hidden',!on); $('solonote').hidden=!on;
+  $('mode').setAttribute('aria-label',on?'Switch to playing with a quizmaster':'Switch to single player');
+  $('ans').hidden=$('pad').hidden=on; $('opts').hidden=!on;
+}
+$('mode').onclick=()=>setMode(!solo);
+setMode(false);
+
+function settings(){return {solo,kids:$('kids').checked,search:$('search').checked,cheap:$('cheap').checked,seconds:+document.querySelector('[name=time]:checked').value}}
 $('settings').onchange=()=>{
   const o=settings();
   $('chosen').textContent=[o.kids&&'Kids',o.search&&'Look up',o.cheap&&'Cheap',o.seconds!==120&&(o.seconds===90?'1:30':'2:30')].filter(Boolean).join(', ');
@@ -355,7 +399,7 @@ $('form').onsubmit=async e=>{
   try{
     const r=await fetchQuestions(subject,key,opts);
     $('key').value=''; keyRow(false);
-    round={subject,seconds:opts.seconds,questions:r.questions,marks:[],i:0,end:0,over:false};
+    round={subject,seconds:opts.seconds,questions:r.questions,marks:[],picks:[],i:0,end:0,over:false};
     $('intro').textContent=r.intro.replace(/[.\s]+$/,'')+', in '+CLOCKS[opts.seconds]+'.';
     show('ready');
   }catch(err){
@@ -371,7 +415,7 @@ let ticker=0,lastTap=0;
 $('start').onclick=()=>{
   round.end=Date.now()+round.seconds*1000; document.body.style.setProperty('--round',round.seconds+'s');
   document.body.classList.remove('late'); $('finish').hidden=true;
-  lastTap=Date.now();
+  lastTap=Date.now(); busy=false;
   show('play'); ask(); tick(); ticker=setInterval(tick,100);
   awake();
 };
@@ -387,6 +431,25 @@ function ask(){
   $('passes').textContent=plural(tally('pass'),'pass','passes');
   $('num').textContent=(round.i+1)+' of '+round.questions.length;
   $('card').scrollTop=0;
+  if(solo) deal(q);
+}
+// single player: four answers and a pass; the right one lights up while the clock runs on
+let busy=false;
+function deal(q){
+  $('opts').replaceChildren(...[...q.options,null].map(text=>{
+    const b=document.createElement('button');
+    b.textContent=text??'Pass'; if(text===null) b.id='skip';
+    b.onclick=()=>text===null?busy||mark('pass'):choose(b,text,q);
+    return b;
+  }));
+}
+function choose(b,text,q){
+  if(busy||Date.now()-lastTap<350) return;
+  busy=true; tick(); lastTap=Date.now();
+  const right=text===q.answer; round.picks[round.i]=text;
+  for(const o of $('opts').children){o.disabled=true;if(o.id!=='skip'&&o.textContent===q.answer) o.className='good'}
+  if(!right) b.className='bad';
+  setTimeout(()=>{busy=false;mark(right?'right':'wrong')},right?500:1300);
 }
 function tick(){
   const left=Math.max(0,round.end-Date.now()), s=Math.ceil(left/1000), t=1-left/(round.seconds*1000);
@@ -394,7 +457,7 @@ function tick(){
   $('snake').style.strokeDashoffset=100*t;
   document.body.classList.toggle('late',s<=10);
   drone.tension(t);
-  if(!left&&!round.over){round.over=true;clearInterval(ticker);$('finish').hidden=false;drone.timeUp()}
+  if(!left&&!round.over){round.over=true;clearInterval(ticker);$('finish').hidden=busy;drone.timeUp()}
 }
 function mark(m){
   if(Date.now()-lastTap<350) return;           // swallow accidental double taps
@@ -416,9 +479,14 @@ function finish(){
     const qs=round.questions.filter((_,i)=>round.marks[i]===m); if(!qs.length) continue;
     const g=document.createElement('div'),h3=document.createElement('h3'),ul=document.createElement('ul');
     g.className='group'; h3.textContent=title; g.append(h3,ul);
-    for(const q of qs){const li=document.createElement('li'),a=document.createElement('strong');a.textContent=q.answer;li.append(q.question,a);ul.append(li)}
+    for(const q of qs){
+      const li=document.createElement('li'),a=document.createElement('strong');a.textContent=q.answer;li.append(q.question,a);
+      if(solo&&m==='wrong') li.append('You said '+round.picks[round.questions.indexOf(q)]);
+      ul.append(li);
+    }
     lists.append(g);
   }
+  $('again').textContent=solo?'Play again':'Next contender';
   show('result'); $('result').scrollTop=0;
 }
 $('again').onclick=()=>{drone.stop(.5);$('subj').value='';fail('');show('setup')};
